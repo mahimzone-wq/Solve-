@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ভেক্টর অধ্যায় - পদার্থবিজ্ঞান (প্রথম পত্র)</title>
+<style>
+body {
+  font-family: "Noto Sans Bengali", sans-serif;
+  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  color: #111827;
+  margin: 0;
+  padding: 0;
+}
+header {
+  text-align: center;
+  background: #312e81;
+  color: white;
+  padding: 20px 0;
+  font-size: 28px;
+  font-weight: bold;
+}
+main {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.1);
+}
+label {
+  font-size: 18px;
+  font-weight: 600;
+}
+textarea {
+  width: 100%;
+  height: 100px;
+  font-size: 16px;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  resize: none;
+}
+button {
+  margin-top: 15px;
+  background: #4338ca;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:hover {
+  background: #3730a3;
+}
+.output {
+  margin-top: 25px;
+  background: #f3f4f6;
+  padding: 20px;
+  border-radius: 10px;
+  font-size: 17px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+footer {
+  text-align: center;
+  margin: 40px 0 10px;
+  color: #6b7280;
+  font-size: 15px;
+}
+</style>
+</head>
+<body>
+<header>ভেক্টর অধ্যায় (ইসহাক স্যার – পদার্থবিজ্ঞান প্রথম পত্র)</header>
+<main>
+  <label>তোমার প্রশ্ন লিখো:</label>
+  <textarea id="question" placeholder="যেমন: ভেক্টর কী? বা দুটি ভেক্টরের যোগফল নির্ণয় করো"></textarea>
+  <button onclick="getAnswer()">উত্তর দেখাও</button>
+  <div class="output" id="answerBox"></div>
+</main>
+<footer>© ২০২৫ – বাংলাদেশ এইচএসসি পদার্থবিজ্ঞান স্বয়ংক্রিয় QnA সিস্টেম</footer>
+
+<script>
+// ভেক্টর অধ্যায় ভিত্তিক প্রশ্নোত্তর ডেটা
+const qna = {
+  "ভেক্টর কী": "যে রাশি দ্বারা মান ও দিক উভয়ই নির্দিষ্ট হয় তাকে ভেক্টর রাশি বলে। যেমন – স্থানচ্যুতি, বেগ, ত্বরণ, বল ইত্যাদি।",
+  "স্কেলার কী": "যে রাশি দ্বারা কেবল মান বোঝানো যায়, কিন্তু কোনো দিক বোঝানো যায় না, তাকে স্কেলার রাশি বলে। যেমন – দূরত্ব, ভর, সময়, শক্তি ইত্যাদি।",
+  "ভেক্টরের যোগ": "দুটি ভেক্টর যোগ করার জন্য ‘ত্রিভুজ সূত্র’ বা ‘সমান্তর চতুর্ভুজ সূত্র’ ব্যবহৃত হয়। \nউদাহরণ: যদি দুটি ভেক্টর A ও B এর মধ্য কোণ θ হয়, তবে ফলক ভেক্টর R = √(A² + B² + 2ABcosθ)।",
+  "ভেক্টরের বিয়োগ": "একটি ভেক্টরকে অপর ভেক্টর থেকে বিয়োগ করতে হলে দ্বিতীয় ভেক্টরের বিপরীত দিকের ভেক্টরকে যোগ করতে হয়।",
+  "ভেক্টরের উপাংশ": "একটি ভেক্টরকে নির্দিষ্ট অক্ষ বরাবর দুটি উপাংশে বিভক্ত করা যায়। \nযদি ভেক্টর A কোণ θ করে থাকে, তবে Ax = A cosθ, Ay = A sinθ।",
+  "ডট গুণ": "দুটি ভেক্টরের ডট গুণফল: A·B = ABcosθ। এটি একটি স্কেলার রাশি।",
+  "ক্রস গুণ": "দুটি ভেক্টরের ক্রস গুণফল: A×B = ABsinθ n̂ (n̂ = দিক নির্দেশক ইউনিট ভেক্টর)। এটি একটি ভেক্টর রাশি।",
+  "ফলক ভেক্টর": "যখন একাধিক ভেক্টরের যোগফল বের করা হয় তখন প্রাপ্ত ভেক্টরটিকে ফলক ভেক্টর বলে।",
+  "একক ভেক্টর": "যার মান ১ এবং দিক কোনো নির্দিষ্ট ভেক্টরের সাথে একই, তাকে একক ভেক্টর বলে। \nযেমন: Â = A / |A|।",
+  "উপাংশ নির্ণয় করো": "যদি একটি ভেক্টরের মান 10 N এবং অনুভূমিকের সাথে কোণ 30° হয়, তবে অনুভূমিক উপাংশ 10cos30° = 8.66 N এবং উল্লম্ব উপাংশ 10sin30° = 5 N।",
+  "ফলক নির্ণয় করো": "উদাহরণ: A=4 N, B=3 N, θ=90° হলে R = √(4²+3²+2×4×3×cos90°) = 5 N।",
+  "ডট গুণের উদাহরণ": "যদি A=5 N, B=4 N, θ=60°, তবে A·B=5×4×cos60° = 10 (N²)।",
+  "ক্রস গুণের উদাহরণ": "যদি A=5 N, B=4 N, θ=90°, তবে |A×B| = 5×4×sin90° = 20 (N²)। দিকটি উভয় ভেক্টরের লম্ব।",
+  "ভেক্টর যোগের সূত্র": "R² = A² + B² + 2ABcosθ।",
+  "ভেক্টরের মান": "একটি ভেক্টরের মান |A| = √(Ax² + Ay² + Az²)।",
+  "ভেক্টরের কোণ": "দুটি ভেক্টরের মধ্যে কোণ θ নির্ণয় করা যায়: cosθ = (A·B)/(|A||B|)।",
+  "ত্রিভুজ সূত্র": "যদি দুটি ভেক্টরকে ক্রমান্বয়ে একটি ত্রিভুজের দুটি বাহুর উপর আঁকা হয়, তবে তৃতীয় বাহুটি ফলক ভেক্টর নির্দেশ করে।",
+  "সমান্তর চতুর্ভুজ সূত্র": "যদি দুটি ভেক্টর একই বিন্দু থেকে নির্গত হয়, তবে তাদের উপর নির্মিত সমান্তর চতুর্ভুজের কর্ণ তাদের ফলক ভেক্টর নির্দেশ করে।",
+  "উপাংশ সূত্র": "Ax = Acosθ, Ay = Asinθ, R = √(Ax²+Ay²)।",
+  "ভেক্টর বিভাজন": "একটি ভেক্টরকে যেকোনো দুটি সমদিক বা বিপরীত দিকের উপাংশে বিভক্ত করা যায়।",
+  "বেগ ভেক্টর": "বেগ একটি ভেক্টর রাশি, কারণ এতে মান ও দিক উভয়ই আছে।",
+  "ত্বরণ ভেক্টর": "ত্বরণও ভেক্টর রাশি, কারণ এতে মান ও দিক উভয়ই থাকে।",
+  "বল ভেক্টর": "বল একটি ভেক্টর রাশি। এর মান এবং প্রয়োগের দিক উভয়ই গুরুত্বপূর্ণ।"
+};
+
+// ইনপুট থেকে উত্তর বের করা
+function getAnswer() {
+  const q = document.getElementById("question").value.trim();
+  const box = document.getElementById("answerBox");
+  if (!q) {
+    box.innerText = "অনুগ্রহ করে একটি প্রশ্ন লিখুন।";
+    return;
+  }
+  let found = null;
+  for (const key in qna) {
+    if (q.includes(key)) { found = qna[key]; break; }
+  }
+  box.innerText = found ? found : "QnA সার্ভিসটি এখনো প্রশিক্ষণ পর্যায়ে রয়েছে। খুব শীঘ্রই এটি সব প্রশ্নের উত্তর দিতে সক্ষম হবে।";
+}
+</script>
+</body>
+</html>
